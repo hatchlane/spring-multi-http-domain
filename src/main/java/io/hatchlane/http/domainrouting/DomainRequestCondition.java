@@ -1,4 +1,4 @@
-package io.github.hatchlane.multidomain;
+package io.hatchlane.http.domainrouting;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.servlet.mvc.condition.RequestCondition;

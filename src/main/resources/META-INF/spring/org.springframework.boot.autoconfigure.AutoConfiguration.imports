@@ -1,1 +1,1 @@
-io.github.hatchlane.multidomain.DomainRoutingAutoConfiguration
+io.hatchlane.http.domainrouting.DomainRoutingAutoConfiguration

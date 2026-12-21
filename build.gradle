@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 
-group = System.getenv('JITPACK') == 'true' ? System.getenv('GROUP') : 'io.github.hatchlane'
+group = System.getenv('JITPACK') == 'true' ? System.getenv('GROUP') : 'io.hatchlane'
 version = System.getenv('JITPACK') == 'true' ? System.getenv('VERSION') : '0.1.0-SNAPSHOT'
 def springBootVersion = providers.gradleProperty('springBootVersion').orElse('3.0.13').get()
 

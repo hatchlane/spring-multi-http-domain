@@ -1,4 +1,4 @@
-package io.github.hatchlane.multidomain;
+package io.hatchlane.http.domainrouting;
 
 import static org.assertj.core.api.Assertions.*;
 import org.junit.jupiter.api.Test;

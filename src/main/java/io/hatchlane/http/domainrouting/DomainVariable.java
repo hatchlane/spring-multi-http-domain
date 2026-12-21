@@ -1,13 +1,13 @@
-package io.github.hatchlane.multidomain;
+package io.hatchlane.http.domainrouting;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Restricts a Spring MVC handler to a host pattern. */
-@Target({ElementType.TYPE, ElementType.METHOD})
+/** Binds a named variable from a matched domain pattern. */
+@Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)
-public @interface DomainMapping {
-    String value();
+public @interface DomainVariable {
+    String value() default "";
 }

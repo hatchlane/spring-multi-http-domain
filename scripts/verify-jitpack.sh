@@ -39,6 +39,6 @@ curl --fail --location --silent --show-error \
   --retry 5 --retry-all-errors --retry-delay 15 --max-time 900 \
   "$base/$artifact.jar" --output "$directory/artifact.jar"
 jar tf "$directory/artifact.jar" > "$directory/jar-contents.txt"
-grep -q 'io/github/hatchlane/multidomain/DomainRoutingAutoConfiguration.class' \
+grep -q 'io/hatchlane/http/domainrouting/DomainRoutingAutoConfiguration.class' \
   "$directory/jar-contents.txt"
 echo "JitPack JAR verified for $tag"

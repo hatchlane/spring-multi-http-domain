@@ -1,7 +1,7 @@
-package io.github.hatchlane.boot4;
+package io.hatchlane.boot4;
 
-import io.github.hatchlane.multidomain.DomainMapping;
-import io.github.hatchlane.multidomain.DomainVariable;
+import io.hatchlane.http.domainrouting.DomainMapping;
+import io.hatchlane.http.domainrouting.DomainVariable;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;

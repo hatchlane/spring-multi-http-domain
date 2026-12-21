@@ -1,4 +1,4 @@
-package io.github.hatchlane.multidomain;
+package io.hatchlane.http.domainrouting;
 
 import java.lang.reflect.Proxy;
 import org.springframework.boot.autoconfigure.AutoConfiguration;

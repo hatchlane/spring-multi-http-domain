@@ -15,7 +15,7 @@ The Maven coordinates are reserved for a future release; this repository does no
 
 ```xml
 <dependency>
-  <groupId>io.github.hatchlane</groupId>
+  <groupId>io.hatchlane</groupId>
   <artifactId>spring-multi-http-domain</artifactId>
   <version>0.1.0-SNAPSHOT</version>
 </dependency>
@@ -24,7 +24,7 @@ The Maven coordinates are reserved for a future release; this repository does no
 Gradle projects can use the same Maven artifact after it has been published:
 
 ```groovy
-implementation 'io.github.hatchlane:spring-multi-http-domain:0.1.0-SNAPSHOT'
+implementation 'io.hatchlane:spring-multi-http-domain:0.1.0-SNAPSHOT'
 ```
 
 For local development, run `bash gradlew publishToMavenLocal` (on Windows, `gradlew.bat publishToMavenLocal`) before adding that dependency to another Gradle project. That project must include `mavenLocal()` in its repositories.
@@ -45,7 +45,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The [release workflow](.github/workflows/release.yml) accepts `vX.Y.Z` tags. It verifies Maven and Gradle builds, requests the tag from JitPack, checks its POM and JAR, then creates a GitHub Release. JitPack builds the tag with Java 17 using `jitpack.yml`. The JitPack coordinates are `com.github.hatchlane:spring-multi-http-domain:v0.1.0`; these differ from the local Maven coordinates above. A public repository needs no JitPack access token. Do not move an existing release tag; publish a new version instead.
+The [release workflow](.github/workflows/release.yml) accepts `vX.Y.Z` tags. It verifies Maven and Gradle builds, requests the tag from JitPack, checks its POM and JAR, then creates a GitHub Release. JitPack builds the tag with Java 17 using `jitpack.yml`. The JitPack coordinates are `com.github.hatchlane:spring-multi-http-domain:v0.1.0`; JitPack derives that group from the GitHub organization, while local builds use `io.hatchlane`. A public repository needs no JitPack access token. Do not move an existing release tag; publish a new version instead.
 
 Gradle consumers add `maven { url 'https://jitpack.io' }` to repositories and:
 
@@ -80,6 +80,9 @@ The ruleset requires a pull request and both checks to pass before merging into 
 ## Use
 
 ```java
+import io.hatchlane.http.domainrouting.DomainMapping;
+import io.hatchlane.http.domainrouting.DomainVariable;
+
 @DomainMapping("${app.domains.tenant}")
 @RestController
 class TenantController {
