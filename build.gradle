@@ -5,13 +5,14 @@ plugins {
 
 group = System.getenv('JITPACK') == 'true' ? System.getenv('GROUP') : 'io.github.hatchlane'
 version = System.getenv('JITPACK') == 'true' ? System.getenv('VERSION') : '0.1.0-SNAPSHOT'
+def springBootVersion = providers.gradleProperty('springBootVersion').orElse('3.0.13').get()
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    api platform('org.springframework.boot:spring-boot-dependencies:3.5.16')
+    api platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
     api 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-autoconfigure'
 

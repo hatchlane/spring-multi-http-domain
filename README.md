@@ -5,7 +5,9 @@ Host-based routing for Spring Boot MVC applications. Controllers continue to use
 ## Requirements
 
 - Java 17+
-- Spring Boot 3.5.x, servlet MVC stack
+- Spring Boot 3.x or 4.x, servlet MVC stack
+
+Compatibility checks run with Java 17 against Spring Boot 3.0.13, 3.5.16, 4.0.11, 4.1.4, and 4.2.1 using both Maven and Gradle. Spring Boot 4 applications should include `spring-boot-starter-webmvc`.
 
 ## Install
 
@@ -67,7 +69,7 @@ Maven consumers add the JitPack repository and the same group, artifact and vers
 
 ## Pull request checks
 
-Pull requests targeting `main` run two CI checks: `maven-verify` and `gradle-build`. After the first push to GitHub, enable the included branch ruleset with an account that can administer the repository:
+Pull requests targeting `main` run two CI checks: `maven-verify` and `gradle-build`. Each checks Spring Boot 3 and 4 compatibility. After the first push to GitHub, enable the included branch ruleset with an account that can administer the repository:
 
 ```bash
 bash scripts/enable-main-ruleset.sh
@@ -102,4 +104,4 @@ This starter does not register or modify a `SecurityFilterChain`. Existing Sprin
 
 ## Development
 
-Run `mvn test` or `bash gradlew test` (on Windows, `gradlew.bat test`). Use JDK 17+.
+Run `mvn test` or `bash gradlew test` (on Windows, `gradlew.bat test`). Use JDK 17+. The `compatibility/boot4` project verifies that the published starter works inside an actual Spring Boot 4 application; install the root artifact locally before running it on its own.

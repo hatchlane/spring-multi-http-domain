@@ -1,0 +1,29 @@
+plugins {
+    id 'java'
+}
+
+def springBootVersion = providers.gradleProperty('springBootVersion').orElse('4.2.1').get()
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+dependencies {
+    implementation platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
+    implementation 'io.github.hatchlane:hatchlane-domain-routing-spring-boot-starter:0.1.0-SNAPSHOT'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.compilerArgs += '-parameters'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}

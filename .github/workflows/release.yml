@@ -35,10 +35,20 @@ jobs:
           cache: maven
 
       - name: Verify with Maven
-        run: mvn -B verify
+        run: |
+          mvn -B install
+          mvn -B -Dspring-boot.version=3.5.16 verify
+          for version in 4.0.11 4.1.4 4.2.1; do
+            mvn -B -f compatibility/boot4/pom.xml "-Dspring-boot.version=$version" verify
+          done
 
       - name: Verify with Gradle
-        run: bash gradlew build
+        run: |
+          bash gradlew build publishToMavenLocal
+          bash gradlew -PspringBootVersion=3.5.16 test
+          for version in 4.0.11 4.1.4 4.2.1; do
+            bash gradlew -p compatibility/boot4 "-PspringBootVersion=$version" test
+          done
 
       - name: Verify JitPack artifact
         run: bash scripts/verify-jitpack.sh "$RELEASE_TAG"

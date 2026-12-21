@@ -26,7 +26,15 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - run: mvn -B verify
+      - name: Spring Boot 3.0 and local artifact
+        run: mvn -B install
+      - name: Spring Boot 3.5
+        run: mvn -B -Dspring-boot.version=3.5.16 verify
+      - name: Spring Boot 4 compatibility
+        run: |
+          for version in 4.0.11 4.1.4 4.2.1; do
+            mvn -B -f compatibility/boot4/pom.xml "-Dspring-boot.version=$version" verify
+          done
 
   gradle-build:
     name: gradle-build
@@ -38,4 +46,12 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
-      - run: bash gradlew build
+      - name: Spring Boot 3.0 and local artifact
+        run: bash gradlew build publishToMavenLocal
+      - name: Spring Boot 3.5
+        run: bash gradlew -PspringBootVersion=3.5.16 test
+      - name: Spring Boot 4 compatibility
+        run: |
+          for version in 4.0.11 4.1.4 4.2.1; do
+            bash gradlew -p compatibility/boot4 "-PspringBootVersion=$version" test
+          done
