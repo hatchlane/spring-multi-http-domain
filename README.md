@@ -1,4 +1,4 @@
-# Hatchlane Domain Routing
+# Spring Multi HTTP Domain
 
 Host-based routing for Spring Boot MVC applications. Controllers continue to use Spring MVC mappings, and Spring Security remains responsible for authentication and authorization.
 
@@ -16,7 +16,7 @@ The Maven coordinates are reserved for a future release; this repository does no
 ```xml
 <dependency>
   <groupId>io.github.hatchlane</groupId>
-  <artifactId>hatchlane-domain-routing-spring-boot-starter</artifactId>
+  <artifactId>spring-multi-http-domain</artifactId>
   <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
@@ -24,17 +24,17 @@ The Maven coordinates are reserved for a future release; this repository does no
 Gradle projects can use the same Maven artifact after it has been published:
 
 ```groovy
-implementation 'io.github.hatchlane:hatchlane-domain-routing-spring-boot-starter:0.1.0-SNAPSHOT'
+implementation 'io.github.hatchlane:spring-multi-http-domain:0.1.0-SNAPSHOT'
 ```
 
 For local development, run `bash gradlew publishToMavenLocal` (on Windows, `gradlew.bat publishToMavenLocal`) before adding that dependency to another Gradle project. That project must include `mavenLocal()` in its repositories.
 
 ## JitPack release
 
-Create an empty public GitHub repository at `hatchlane/hatchlane-domain-routing`, then push this repository:
+Create an empty public GitHub repository at `hatchlane/spring-multi-http-domain`, then push this repository:
 
 ```bash
-git remote add origin https://github.com/hatchlane/hatchlane-domain-routing.git
+git remote add origin https://github.com/hatchlane/spring-multi-http-domain.git
 git push -u origin main
 ```
 
@@ -45,12 +45,12 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The [release workflow](.github/workflows/release.yml) accepts `vX.Y.Z` tags. It verifies Maven and Gradle builds, requests the tag from JitPack, checks its POM and JAR, then creates a GitHub Release. JitPack builds the tag with Java 17 using `jitpack.yml`. The JitPack coordinates are `com.github.hatchlane:hatchlane-domain-routing:v0.1.0`; these differ from the local Maven coordinates above. A public repository needs no JitPack access token. Do not move an existing release tag; publish a new version instead.
+The [release workflow](.github/workflows/release.yml) accepts `vX.Y.Z` tags. It verifies Maven and Gradle builds, requests the tag from JitPack, checks its POM and JAR, then creates a GitHub Release. JitPack builds the tag with Java 17 using `jitpack.yml`. The JitPack coordinates are `com.github.hatchlane:spring-multi-http-domain:v0.1.0`; these differ from the local Maven coordinates above. A public repository needs no JitPack access token. Do not move an existing release tag; publish a new version instead.
 
 Gradle consumers add `maven { url 'https://jitpack.io' }` to repositories and:
 
 ```groovy
-implementation 'com.github.hatchlane:hatchlane-domain-routing:v0.1.0'
+implementation 'com.github.hatchlane:spring-multi-http-domain:v0.1.0'
 ```
 
 Maven consumers add the JitPack repository and the same group, artifact and version:
@@ -62,7 +62,7 @@ Maven consumers add the JitPack repository and the same group, artifact and vers
 ```xml
 <dependency>
   <groupId>com.github.hatchlane</groupId>
-  <artifactId>hatchlane-domain-routing</artifactId>
+  <artifactId>spring-multi-http-domain</artifactId>
   <version>v0.1.0</version>
 </dependency>
 ```

@@ -1,11 +1,11 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>io.github.hatchlane</groupId>
-  <artifactId>hatchlane-domain-routing-spring-boot-starter</artifactId>
+  <artifactId>spring-multi-http-domain</artifactId>
   <version>0.1.0-SNAPSHOT</version>
-  <name>Hatchlane Domain Routing Spring Boot Starter</name>
+  <name>Spring Multi HTTP Domain</name>
   <description>Host-aware routing for Spring MVC applications</description>
-  <url>https://github.com/hatchlane/hatchlane-domain-routing</url>
+  <url>https://github.com/hatchlane/spring-multi-http-domain</url>
   <properties>
     <java.version>17</java.version>
     <spring-boot.version>3.0.13</spring-boot.version>

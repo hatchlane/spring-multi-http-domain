@@ -11,7 +11,7 @@ repositories {
 
 dependencies {
     implementation platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}")
-    implementation 'io.github.hatchlane:hatchlane-domain-routing-spring-boot-starter:0.1.0-SNAPSHOT'
+    implementation 'io.github.hatchlane:spring-multi-http-domain:0.1.0-SNAPSHOT'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'

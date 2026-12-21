@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repository="${1:-hatchlane/hatchlane-domain-routing}"
+repository="${1:-hatchlane/spring-multi-http-domain}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 body="$root/.github/main-ruleset.json"
 

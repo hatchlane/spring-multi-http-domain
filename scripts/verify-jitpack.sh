@@ -7,8 +7,8 @@ if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   exit 1
 fi
 
-base="https://jitpack.io/com/github/hatchlane/hatchlane-domain-routing/$tag"
-artifact="hatchlane-domain-routing-$tag"
+base="https://jitpack.io/com/github/hatchlane/spring-multi-http-domain/$tag"
+artifact="spring-multi-http-domain-$tag"
 directory="$(mktemp -d)"
 trap 'rm -rf "$directory"' EXIT
 
@@ -25,7 +25,7 @@ root = ET.parse(sys.argv[1]).getroot()
 ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
 expected = {
     'groupId': 'com.github.hatchlane',
-    'artifactId': 'hatchlane-domain-routing',
+    'artifactId': 'spring-multi-http-domain',
     'version': sys.argv[2],
 }
 for key, value in expected.items():
@@ -39,6 +39,6 @@ curl --fail --location --silent --show-error \
   --retry 5 --retry-all-errors --retry-delay 15 --max-time 900 \
   "$base/$artifact.jar" --output "$directory/artifact.jar"
 jar tf "$directory/artifact.jar" > "$directory/jar-contents.txt"
-grep -q 'io/github/hatchlane/domainrouting/DomainRoutingAutoConfiguration.class' \
+grep -q 'io/github/hatchlane/multidomain/DomainRoutingAutoConfiguration.class' \
   "$directory/jar-contents.txt"
 echo "JitPack JAR verified for $tag"

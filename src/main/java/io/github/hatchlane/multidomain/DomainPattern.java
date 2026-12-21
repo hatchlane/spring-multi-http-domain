@@ -1,4 +1,4 @@
-package io.github.hatchlane.domainrouting;
+package io.github.hatchlane.multidomain;
 
 import java.net.IDN;
 import java.util.Arrays;

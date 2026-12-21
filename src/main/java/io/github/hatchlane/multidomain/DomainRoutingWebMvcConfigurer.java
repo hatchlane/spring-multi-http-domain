@@ -1,4 +1,4 @@
-package io.github.hatchlane.domainrouting;
+package io.github.hatchlane.multidomain;
 
 import java.util.Map;
 import org.springframework.core.annotation.AnnotatedElementUtils;

@@ -36,9 +36,9 @@ publishing {
         mavenJava(MavenPublication) {
             from components.java
             pom {
-                name = 'Hatchlane Domain Routing Spring Boot Starter'
+                name = 'Spring Multi HTTP Domain'
                 description = 'Host-aware routing for Spring MVC applications'
-                url = 'https://github.com/hatchlane/hatchlane-domain-routing'
+                url = 'https://github.com/hatchlane/spring-multi-http-domain'
             }
         }
     }
