@@ -1,0 +1,88 @@
+# Hatchlane Domain Routing
+
+Host-based routing for Spring Boot MVC applications. Controllers continue to use Spring MVC mappings, and Spring Security remains responsible for authentication and authorization.
+
+## Requirements
+
+- Java 17+
+- Spring Boot 3.5.x, servlet MVC stack
+
+## Install
+
+The Maven coordinates are reserved for a future release; this repository does not publish an artifact yet. Build locally with `mvn install`, then add:
+
+```xml
+<dependency>
+  <groupId>io.github.hatchlane</groupId>
+  <artifactId>hatchlane-domain-routing-spring-boot-starter</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+</dependency>
+```
+
+Gradle projects can use the same Maven artifact after it has been published:
+
+```groovy
+implementation 'io.github.hatchlane:hatchlane-domain-routing-spring-boot-starter:0.1.0-SNAPSHOT'
+```
+
+For local development, run `bash gradlew publishToMavenLocal` (on Windows, `gradlew.bat publishToMavenLocal`) before adding that dependency to another Gradle project. That project must include `mavenLocal()` in its repositories.
+
+## JitPack release
+
+Push this repository to the public GitHub repository `hatchlane/hatchlane-domain-routing`. After the change is merged and CI passes, create and push a tag on that commit:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The [release workflow](.github/workflows/release.yml) accepts `vX.Y.Z` tags. It verifies Maven and Gradle builds, requests the tag from JitPack, checks its POM and JAR, then creates a GitHub Release. JitPack builds the tag with Java 17 using `jitpack.yml`. The JitPack coordinates are `com.github.hatchlane:hatchlane-domain-routing:v0.1.0`; these differ from the local Maven coordinates above. A public repository needs no JitPack access token. Do not move an existing release tag; publish a new version instead.
+
+Gradle consumers add `maven { url 'https://jitpack.io' }` to repositories and:
+
+```groovy
+implementation 'com.github.hatchlane:hatchlane-domain-routing:v0.1.0'
+```
+
+Maven consumers add the JitPack repository and the same group, artifact and version:
+
+```xml
+<repository><id>jitpack.io</id><url>https://jitpack.io</url></repository>
+```
+
+```xml
+<dependency>
+  <groupId>com.github.hatchlane</groupId>
+  <artifactId>hatchlane-domain-routing</artifactId>
+  <version>v0.1.0</version>
+</dependency>
+```
+
+## Use
+
+```java
+@DomainMapping("${app.domains.tenant}")
+@RestController
+class TenantController {
+    @GetMapping("/users")
+    String users(@DomainVariable("tenant") String tenant) {
+        return tenant;
+    }
+}
+```
+
+```yaml
+app:
+  domains:
+    tenant: ${TENANT_DOMAIN_PATTERN}
+```
+
+Set `TENANT_DOMAIN_PATTERN={tenant}.example.com` in the deployment environment. Missing placeholders or invalid patterns fail application startup. `@DomainMapping` works on a controller class or method; a method annotation overrides the class annotation. Exact hosts and `{variable}` labels are supported. The annotation does not include a scheme, port, path, or wildcard spanning multiple labels.
+
+Unannotated routes still work for any host. If a host-specific route and an unannotated route share a path, the host-specific route wins for matching hosts. Changes to domain configuration require an application restart.
+
+This starter does not register or modify a `SecurityFilterChain`. Existing Spring Security rules still apply to requests. If authorization depends on the host, configure that rule explicitly in the application security configuration. Behind a reverse proxy, configure trusted forwarded-header handling at the proxy and application level before relying on the external host.
+
+## Development
+
+Run `mvn test` or `bash gradlew test` (on Windows, `gradlew.bat test`). Use JDK 17+.

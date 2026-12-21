@@ -1,0 +1,3 @@
+rootProject.name = System.getenv('JITPACK') == 'true'
+        ? 'hatchlane-domain-routing'
+        : 'hatchlane-domain-routing-spring-boot-starter'
