@@ -29,7 +29,14 @@ For local development, run `bash gradlew publishToMavenLocal` (on Windows, `grad
 
 ## JitPack release
 
-Push this repository to the public GitHub repository `hatchlane/hatchlane-domain-routing`. After the change is merged and CI passes, create and push a tag on that commit:
+Create an empty public GitHub repository at `hatchlane/hatchlane-domain-routing`, then push this repository:
+
+```bash
+git remote add origin https://github.com/hatchlane/hatchlane-domain-routing.git
+git push -u origin main
+```
+
+After CI passes, create and push a tag on the commit you want to release:
 
 ```bash
 git tag v0.1.0
