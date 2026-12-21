@@ -1,0 +1,97 @@
+# Spring Multi HTTP Domain
+
+English · [繁體中文](README.md)
+
+Route Spring Boot MVC controllers by the request host and capture subdomain parameters. The library keeps standard Spring MVC mappings such as `@GetMapping` and does not change Spring Security authentication or authorization.
+
+## Requirements
+
+- Java 17 or newer and Servlet based Spring MVC
+- Spring Boot 3.x or 4.x; CI verifies Boot 3.0.13, 3.5.16, 4.0.11, 4.1.4, and 4.2.1
+- Add `spring-boot-starter-webmvc` to Spring Boot 4 applications
+
+## Install
+
+Public releases are available through JitPack. Add the repository to a Gradle project's `settings.gradle`:
+
+```groovy
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+    }
+}
+```
+
+Add the dependency to the application's `build.gradle`:
+
+```groovy
+dependencies {
+    implementation 'com.github.hatchlane:spring-multi-http-domain:v0.1.0'
+}
+```
+
+For Maven, add these entries to `pom.xml`:
+
+```xml
+<repositories>
+  <repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+  </repository>
+</repositories>
+
+<dependencies>
+  <dependency>
+    <groupId>com.github.hatchlane</groupId>
+    <artifactId>spring-multi-http-domain</artifactId>
+    <version>v0.1.0</version>
+  </dependency>
+</dependencies>
+```
+
+JitPack derives `com.github.hatchlane` from the GitHub organization. Local builds use the Maven group `io.hatchlane`, so local and JitPack coordinates differ.
+
+## Usage
+
+Put a domain pattern on a controller and bind `{tenant}` with `@DomainVariable`:
+
+```java
+import io.hatchlane.http.domainrouting.DomainMapping;
+import io.hatchlane.http.domainrouting.DomainVariable;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@DomainMapping("${app.domains.tenant}")
+public class TenantController {
+    @GetMapping("/users")
+    public String users(@DomainVariable("tenant") String tenant) {
+        return tenant;
+    }
+}
+```
+
+In `application.yml`:
+
+```yaml
+app:
+  domains:
+    tenant: ${TENANT_DOMAIN_PATTERN}
+```
+
+Set `TENANT_DOMAIN_PATTERN` to `{tenant}.example.com` in the deployment environment. A request to `shop.example.com/users` reaches the method above with `tenant` set to `shop`. A missing property or invalid pattern fails application startup. Restart the application after changing the configuration.
+
+An exact host works too, for example `@DomainMapping("admin.example.com")`. For the same path, an exact host wins over a parameterized host; a mapping without `@DomainMapping` serves as a fallback for other hosts. The annotation can be placed on a controller class or method, and the method value takes precedence.
+
+Patterns contain only a host, without a scheme, port, or path. Each `{name}` captures one DNS label. This library does not manage DNS, TLS certificates, or tenant lookup.
+
+## Spring Security and reverse proxies
+
+The library does not register or change a `SecurityFilterChain`. Existing path based security rules continue to run. If authorization differs by host, configure that rule explicitly in the application's Security configuration. Behind a reverse proxy, trust only `Forwarded` or `X-Forwarded-*` headers set and sanitized by that proxy.
+
+## Development and releases
+
+Run `mvn verify` or `bash gradlew build` (Windows: `gradlew.bat build`). The `compatibility/boot4` project tests the library in an actual Boot 4 application. For pull requests targeting `main`, [CI](.github/workflows/ci.yml) tests Boot 3 and 4 with Maven and Gradle. The [main branch ruleset](scripts/enable-main-ruleset.sh) can require those checks before merging.
+
+When a maintainer pushes a `vX.Y.Z` tag, the [release workflow](.github/workflows/release.yml) reruns tests, verifies JitPack's POM and JAR, and creates a GitHub Release. Keep published tags immutable and use a new version for fixes.

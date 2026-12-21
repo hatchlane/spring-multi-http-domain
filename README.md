@@ -1,97 +1,78 @@
 # Spring Multi HTTP Domain
 
-Host-based routing for Spring Boot MVC applications. Controllers continue to use Spring MVC mappings, and Spring Security remains responsible for authentication and authorization.
+[English](README.en.md) · 繁體中文
 
-## Requirements
+讓 Spring Boot MVC Controller 依請求的網域（Host）選擇路由，並擷取子網域參數。套件沿用 Spring MVC 的 `@GetMapping` 等註解，不修改 Spring Security 的驗證與授權設定。
 
-- Java 17+
-- Spring Boot 3.x or 4.x, servlet MVC stack
+## 支援版本
 
-Compatibility checks run with Java 17 against Spring Boot 3.0.13, 3.5.16, 4.0.11, 4.1.4, and 4.2.1 using both Maven and Gradle. Spring Boot 4 applications should include `spring-boot-starter-webmvc`.
+- Java 17 以上、Servlet 版 Spring MVC
+- Spring Boot 3.x 與 4.x；CI 以 Boot 3.0.13、3.5.16、4.0.11、4.1.4、4.2.1 驗證
+- Boot 4 專案請加入 `spring-boot-starter-webmvc`
 
-## Install
+## 安裝
 
-The Maven coordinates are reserved for a future release; this repository does not publish an artifact yet. Build locally with `mvn install`, then add:
-
-```xml
-<dependency>
-  <groupId>io.hatchlane</groupId>
-  <artifactId>spring-multi-http-domain</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
-</dependency>
-```
-
-Gradle projects can use the same Maven artifact after it has been published:
+公開版透過 JitPack 提供。Gradle 專案在 `settings.gradle` 加入 repository：
 
 ```groovy
-implementation 'io.hatchlane:spring-multi-http-domain:0.1.0-SNAPSHOT'
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+    }
+}
 ```
 
-For local development, run `bash gradlew publishToMavenLocal` (on Windows, `gradlew.bat publishToMavenLocal`) before adding that dependency to another Gradle project. That project must include `mavenLocal()` in its repositories.
-
-## JitPack release
-
-Create an empty public GitHub repository at `hatchlane/spring-multi-http-domain`, then push this repository:
-
-```bash
-git remote add origin https://github.com/hatchlane/spring-multi-http-domain.git
-git push -u origin main
-```
-
-After CI passes, create and push a tag on the commit you want to release:
-
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-The [release workflow](.github/workflows/release.yml) accepts `vX.Y.Z` tags. It verifies Maven and Gradle builds, requests the tag from JitPack, checks its POM and JAR, then creates a GitHub Release. JitPack builds the tag with Java 17 using `jitpack.yml`. The JitPack coordinates are `com.github.hatchlane:spring-multi-http-domain:v0.1.0`; JitPack derives that group from the GitHub organization, while local builds use `io.hatchlane`. A public repository needs no JitPack access token. Do not move an existing release tag; publish a new version instead.
-
-Gradle consumers add `maven { url 'https://jitpack.io' }` to repositories and:
+在應用程式的 `build.gradle` 加入：
 
 ```groovy
-implementation 'com.github.hatchlane:spring-multi-http-domain:v0.1.0'
+dependencies {
+    implementation 'com.github.hatchlane:spring-multi-http-domain:v0.1.0'
+}
 ```
 
-Maven consumers add the JitPack repository and the same group, artifact and version:
+Maven 專案在 `pom.xml` 加入：
 
 ```xml
-<repository><id>jitpack.io</id><url>https://jitpack.io</url></repository>
+<repositories>
+  <repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+  </repository>
+</repositories>
+
+<dependencies>
+  <dependency>
+    <groupId>com.github.hatchlane</groupId>
+    <artifactId>spring-multi-http-domain</artifactId>
+    <version>v0.1.0</version>
+  </dependency>
+</dependencies>
 ```
 
-```xml
-<dependency>
-  <groupId>com.github.hatchlane</groupId>
-  <artifactId>spring-multi-http-domain</artifactId>
-  <version>v0.1.0</version>
-</dependency>
-```
+JitPack 的 `com.github.hatchlane` 來自 GitHub 組織名稱。本機建置的 Maven group 是 `io.hatchlane`；本機與 JitPack 的座標不同。
 
-## Pull request checks
+## 使用方式
 
-Pull requests targeting `main` run two CI checks: `maven-verify` and `gradle-build`. Each checks Spring Boot 3 and 4 compatibility. After the first push to GitHub, enable the included branch ruleset with an account that can administer the repository:
-
-```bash
-bash scripts/enable-main-ruleset.sh
-```
-
-The ruleset requires a pull request and both checks to pass before merging into `main`. It also requires the PR to be current with `main`; it does not require a reviewer approval. The workflow file alone runs checks but cannot block a merge until the GitHub ruleset has been enabled. The script creates or updates only the ruleset named `Require CI before merging`.
-
-## Use
+在 Controller 上宣告網域模式，並用 `@DomainVariable` 讀取 `{tenant}`：
 
 ```java
 import io.hatchlane.http.domainrouting.DomainMapping;
 import io.hatchlane.http.domainrouting.DomainVariable;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@DomainMapping("${app.domains.tenant}")
 @RestController
-class TenantController {
+@DomainMapping("${app.domains.tenant}")
+public class TenantController {
     @GetMapping("/users")
-    String users(@DomainVariable("tenant") String tenant) {
+    public String users(@DomainVariable("tenant") String tenant) {
         return tenant;
     }
 }
 ```
+
+`application.yml`：
 
 ```yaml
 app:
@@ -99,12 +80,18 @@ app:
     tenant: ${TENANT_DOMAIN_PATTERN}
 ```
 
-Set `TENANT_DOMAIN_PATTERN={tenant}.example.com` in the deployment environment. Missing placeholders or invalid patterns fail application startup. `@DomainMapping` works on a controller class or method; a method annotation overrides the class annotation. Exact hosts and `{variable}` labels are supported. The annotation does not include a scheme, port, path, or wildcard spanning multiple labels.
+部署時將 `TENANT_DOMAIN_PATTERN` 設為 `{tenant}.example.com`。請求 `shop.example.com/users` 會進入上述方法，`tenant` 為 `shop`。設定缺少或網域模式無效時，應用程式會在啟動時報錯；變更設定後需重新啟動。
 
-Unannotated routes still work for any host. If a host-specific route and an unannotated route share a path, the host-specific route wins for matching hosts. Changes to domain configuration require an application restart.
+也可以寫固定網域，例如 `@DomainMapping("admin.example.com")`。相同路徑下，固定網域優先於帶參數網域；未標記 `@DomainMapping` 的路由可作為其他網域的預設路由。註解可放在 Controller 類別或方法上，方法上的設定優先。
 
-This starter does not register or modify a `SecurityFilterChain`. Existing Spring Security rules still apply to requests. If authorization depends on the host, configure that rule explicitly in the application security configuration. Behind a reverse proxy, configure trusted forwarded-header handling at the proxy and application level before relying on the external host.
+網域模式只接受 Host，不含協定、連接埠或路徑。`{name}` 只對應一段網域標籤；套件不處理 DNS、TLS 憑證或租戶資料查詢。
 
-## Development
+## Spring Security 與反向代理
 
-Run `mvn test` or `bash gradlew test` (on Windows, `gradlew.bat test`). Use JDK 17+. The `compatibility/boot4` project verifies that the published starter works inside an actual Spring Boot 4 application; install the root artifact locally before running it on its own.
+套件不註冊或修改 `SecurityFilterChain`。原有的路徑驗證規則照常執行；若不同網域需要不同授權規則，請在應用程式的 Security 設定中明確處理 Host。若服務位於反向代理後方，請只信任代理設定並清理過的 `Forwarded`／`X-Forwarded-*` 標頭。
+
+## 開發與發布
+
+執行 `mvn verify` 或 `bash gradlew build`（Windows：`gradlew.bat build`）。`compatibility/boot4` 會以實際的 Boot 4 應用程式驗證套件。PR 指向 `main` 時，[CI](.github/workflows/ci.yml) 會以 Maven 和 Gradle 測試 Boot 3 與 4；[主分支規則](scripts/enable-main-ruleset.sh)可要求檢查通過後才能合併。
+
+維護者推送 `vX.Y.Z` tag 後，[發布流程](.github/workflows/release.yml)會重新測試、確認 JitPack 的 POM 和 JAR，然後建立 GitHub Release。已發布的 tag 不應移動；修正請建立新版本。
