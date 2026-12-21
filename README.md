@@ -65,6 +65,16 @@ Maven consumers add the JitPack repository and the same group, artifact and vers
 </dependency>
 ```
 
+## Pull request checks
+
+Pull requests targeting `main` run two CI checks: `maven-verify` and `gradle-build`. After the first push to GitHub, enable the included branch ruleset with an account that can administer the repository:
+
+```bash
+bash scripts/enable-main-ruleset.sh
+```
+
+The ruleset requires a pull request and both checks to pass before merging into `main`. It also requires the PR to be current with `main`; it does not require a reviewer approval. The workflow file alone runs checks but cannot block a merge until the GitHub ruleset has been enabled. The script creates or updates only the ruleset named `Require CI before merging`.
+
 ## Use
 
 ```java
