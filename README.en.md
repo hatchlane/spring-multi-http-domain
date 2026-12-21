@@ -12,6 +12,8 @@ Route Spring Boot MVC controllers by the request host and capture subdomain para
 
 ## Install
 
+Replace `vX.Y.Z` in the dependency examples with the tag from the [latest release](https://github.com/hatchlane/spring-multi-http-domain/releases/latest). Publishing a new version only requires pushing a new tag; no YAML or README edit is needed.
+
 Public releases are available through JitPack. Add the repository to a Gradle project's `settings.gradle`:
 
 ```groovy
@@ -27,7 +29,7 @@ Add the dependency to the application's `build.gradle`:
 
 ```groovy
 dependencies {
-    implementation 'com.github.hatchlane:spring-multi-http-domain:v0.1.0'
+    implementation 'com.github.hatchlane:spring-multi-http-domain:vX.Y.Z'
 }
 ```
 
@@ -45,7 +47,7 @@ For Maven, add these entries to `pom.xml`:
   <dependency>
     <groupId>com.github.hatchlane</groupId>
     <artifactId>spring-multi-http-domain</artifactId>
-    <version>v0.1.0</version>
+    <version>vX.Y.Z</version>
   </dependency>
 </dependencies>
 ```

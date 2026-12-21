@@ -12,6 +12,8 @@
 
 ## 安裝
 
+以下依賴範例中的 `vX.Y.Z` 請換成 [最新發布版本](https://github.com/hatchlane/spring-multi-http-domain/releases/latest) 的標籤。發布新版本只需推送新的標籤，不必修改 YAML 或本文件。
+
 公開版透過 JitPack 提供。Gradle 專案在 `settings.gradle` 加入 repository：
 
 ```groovy
@@ -27,7 +29,7 @@ dependencyResolutionManagement {
 
 ```groovy
 dependencies {
-    implementation 'com.github.hatchlane:spring-multi-http-domain:v0.1.0'
+    implementation 'com.github.hatchlane:spring-multi-http-domain:vX.Y.Z'
 }
 ```
 
@@ -45,7 +47,7 @@ Maven 專案在 `pom.xml` 加入：
   <dependency>
     <groupId>com.github.hatchlane</groupId>
     <artifactId>spring-multi-http-domain</artifactId>
-    <version>v0.1.0</version>
+    <version>vX.Y.Z</version>
   </dependency>
 </dependencies>
 ```
