@@ -5,9 +5,10 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Binds a named variable from a matched domain pattern. */
+/** Use {@link HostVariable} instead. Kept for existing applications. */
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)
+@Deprecated
 public @interface DomainVariable {
     String value() default "";
 }

@@ -1,7 +1,6 @@
 package io.hatchlane.http.domainrouting;
 
 import java.util.Map;
-import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.env.Environment;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
@@ -25,10 +24,9 @@ final class DomainRoutingWebMvcConfigurer implements WebMvcConfigurer {
         registry.addInterceptor(new HandlerInterceptor() {
             @Override public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
                 if (handler instanceof HandlerMethod method) {
-                    DomainMapping annotation = AnnotatedElementUtils.findMergedAnnotation(method.getMethod(), DomainMapping.class);
-                    if (annotation == null) annotation = AnnotatedElementUtils.findMergedAnnotation(method.getBeanType(), DomainMapping.class);
-                    if (annotation != null) {
-                        String value = environment.resolveRequiredPlaceholders(annotation.value());
+                    String pattern = HostAnnotations.pattern(method.getMethod(), method.getBeanType());
+                    if (pattern != null) {
+                        String value = environment.resolveRequiredPlaceholders(pattern);
                         Map<String, String> variables = new DomainPattern(value).match(request.getServerName());
                         request.setAttribute(VARIABLES, variables);
                     }
@@ -41,18 +39,25 @@ final class DomainRoutingWebMvcConfigurer implements WebMvcConfigurer {
     @Override public void addArgumentResolvers(java.util.List<HandlerMethodArgumentResolver> resolvers) {
         resolvers.add(new HandlerMethodArgumentResolver() {
             @Override public boolean supportsParameter(MethodParameter parameter) {
-                return parameter.hasParameterAnnotation(DomainVariable.class) && parameter.getParameterType() == String.class;
+                return parameter.getParameterType() == String.class
+                        && (parameter.hasParameterAnnotation(HostVariable.class)
+                            || parameter.hasParameterAnnotation(DomainVariable.class));
             }
 
             @Override public Object resolveArgument(MethodParameter parameter, ModelAndViewContainer container,
                     NativeWebRequest request, WebDataBinderFactory binderFactory) {
-                DomainVariable annotation = parameter.getParameterAnnotation(DomainVariable.class);
-                String name = annotation.value().isEmpty() ? parameter.getParameterName() : annotation.value();
-                if (name == null) throw new IllegalArgumentException("@DomainVariable requires a name or Java -parameters compilation");
+                HostVariable host = parameter.getParameterAnnotation(HostVariable.class);
+                DomainVariable domain = parameter.getParameterAnnotation(DomainVariable.class);
+                if (host != null && domain != null) {
+                    throw new IllegalArgumentException("Use only one of @HostVariable or @DomainVariable on " + parameter);
+                }
+                String explicitName = host != null ? host.value() : domain.value();
+                String name = explicitName.isEmpty() ? parameter.getParameterName() : explicitName;
+                if (name == null) throw new IllegalArgumentException("@HostVariable requires a name or Java -parameters compilation");
                 @SuppressWarnings("unchecked")
                 Map<String, String> variables = (Map<String, String>) request.getAttribute(VARIABLES, NativeWebRequest.SCOPE_REQUEST);
                 if (variables == null || !variables.containsKey(name)) {
-                    throw new IllegalArgumentException("No domain variable named '" + name + "' for " + parameter);
+                    throw new IllegalArgumentException("No host variable named '" + name + "' for " + parameter);
                 }
                 return variables.get(name);
             }

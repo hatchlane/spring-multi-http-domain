@@ -34,6 +34,11 @@ class DomainRoutingIntegrationTest {
                 .andExpect(status().isOk()).andExpect(content().string("admin"));
     }
 
+    @Test void legacyDomainAnnotationsStillWork() throws Exception {
+        mvc.perform(get("/legacy").with(request -> { request.setServerName("shop.legacy.example.com"); return request; }))
+                .andExpect(status().isOk()).andExpect(content().string("legacy:shop"));
+    }
+
     @Test void securityStillProtectsRoutes() throws Exception {
         mvc.perform(get("/private").with(request -> { request.setServerName("shop.example.com"); return request; }))
                 .andExpect(status().isUnauthorized());
@@ -46,7 +51,7 @@ class DomainRoutingIntegrationTest {
 
     @SpringBootConfiguration
     @EnableAutoConfiguration
-    @Import({TenantController.class, AdminController.class, DefaultController.class})
+    @Import({TenantController.class, AdminController.class, LegacyController.class, DefaultController.class})
     static class App {
         @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
             return http.authorizeHttpRequests(auth -> auth.requestMatchers("/private").authenticated()
@@ -55,9 +60,9 @@ class DomainRoutingIntegrationTest {
     }
 
     @RestController
-    @DomainMapping("${app.domains.tenant}")
+    @HttpHostMapping("${app.domains.tenant}")
     static class TenantController {
-        @GetMapping("/resource") String resource(@DomainVariable("tenant") String tenant) { return "tenant:" + tenant; }
+        @GetMapping("/resource") String resource(@HostVariable("tenant") String tenant) { return "tenant:" + tenant; }
         @GetMapping("/private") String privateResource() { return "private"; }
     }
 
@@ -65,6 +70,12 @@ class DomainRoutingIntegrationTest {
     @DomainMapping("admin.example.com")
     static class AdminController {
         @GetMapping("/resource") String resource() { return "admin"; }
+    }
+
+    @RestController
+    @DomainMapping("{tenant}.legacy.example.com")
+    static class LegacyController {
+        @GetMapping("/legacy") String legacy(@DomainVariable("tenant") String tenant) { return "legacy:" + tenant; }
     }
 
     @RestController

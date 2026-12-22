@@ -56,19 +56,19 @@ JitPack 的 `com.github.hatchlane` 來自 GitHub 組織名稱。本機建置的 
 
 ## 使用方式
 
-在 Controller 上宣告網域模式，並用 `@DomainVariable` 讀取 `{tenant}`：
+在 Controller 上宣告網域模式，並用 `@HostVariable` 讀取 `{tenant}`：
 
 ```java
-import io.hatchlane.http.domainrouting.DomainMapping;
-import io.hatchlane.http.domainrouting.DomainVariable;
+import io.hatchlane.http.domainrouting.HttpHostMapping;
+import io.hatchlane.http.domainrouting.HostVariable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@DomainMapping("${app.domains.tenant}")
+@HttpHostMapping("${app.domains.tenant}")
 public class TenantController {
     @GetMapping("/users")
-    public String users(@DomainVariable("tenant") String tenant) {
+    public String users(@HostVariable("tenant") String tenant) {
         return tenant;
     }
 }
@@ -84,9 +84,11 @@ app:
 
 部署時將 `TENANT_DOMAIN_PATTERN` 設為 `{tenant}.example.com`。請求 `shop.example.com/users` 會進入上述方法，`tenant` 為 `shop`。設定缺少或網域模式無效時，應用程式會在啟動時報錯；變更設定後需重新啟動。
 
-也可以寫固定網域，例如 `@DomainMapping("admin.example.com")`。相同路徑下，固定網域優先於帶參數網域；未標記 `@DomainMapping` 的路由可作為其他網域的預設路由。註解可放在 Controller 類別或方法上，方法上的設定優先。
+也可以寫固定網域，例如 `@HttpHostMapping("admin.example.com")`。相同路徑下，固定網域優先於帶參數網域；未標記 `@HttpHostMapping` 的路由可作為其他網域的預設路由。註解可放在 Controller 類別或方法上，方法上的設定優先。
 
 網域模式只接受 Host，不含協定、連接埠或路徑。`{name}` 只對應一段網域標籤；套件不處理 DNS、TLS 憑證或租戶資料查詢。
+
+已在 `v0.1.0` 使用 `@DomainMapping`、`@DomainVariable` 的程式仍可運作；新程式建議使用 `@HttpHostMapping`、`@HostVariable`。`@HttpHostMapping` 可放在類別或方法上，和 `@RestController` 的用途不同。
 
 ## Spring Security 與反向代理
 
