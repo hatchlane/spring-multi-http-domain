@@ -86,15 +86,54 @@ Set `TENANT_DOMAIN_PATTERN` to `{tenant}.example.com` in the deployment environm
 
 An exact host works too, for example `@HttpHostMapping("admin.example.com")`. For the same path, an exact host wins over a parameterized host; a mapping without `@HttpHostMapping` serves as a fallback for other hosts. The annotation can be placed on a controller class or method, and the method value takes precedence.
 
-Patterns contain only a host, without a scheme, port, or path. Each `{name}` captures one DNS label. This library does not manage DNS, TLS certificates, or tenant lookup.
+Patterns contain only a host, without a scheme, port, or path. Each `{name}` captures one DNS label. This library does not manage DNS or TLS certificates.
 
 Existing applications using `@DomainMapping` and `@DomainVariable` from `v0.1.0` continue to work. New code should use `@HttpHostMapping` and `@HostVariable`. `@HttpHostMapping` can be placed on a class or method; it serves a different purpose from `@RestController`.
+
+## Optional database managed domains
+
+For tenant owned domains such as `aa.com` and `bb.com`, provide a `DynamicHostResolver` bean and opt in on the controller. The library passes a normalized lowercase ASCII host to the resolver. Return `Optional.empty()` when the host is unknown; return a map of values to expose through `@HostVariable` when it belongs to a tenant. For example, adapt this lookup to your application's repository and tenant model:
+
+```java
+import io.hatchlane.http.domainrouting.DynamicHostResolver;
+import io.hatchlane.http.domainrouting.HostVariable;
+import io.hatchlane.http.domainrouting.HttpHostMapping;
+import java.util.Map;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@Configuration
+class TenantDomainRoutingConfig {
+    @Bean
+    DynamicHostResolver tenantDomains(TenantDomainRepository repository) {
+        return host -> repository.findVerifiedByHost(host)
+                .map(binding -> Map.of("tenantId", binding.tenantId()));
+    }
+}
+
+@RestController
+@HttpHostMapping(dynamic = true)
+class TenantDomainController {
+    @GetMapping("/users")
+    String users(@HostVariable("tenantId") String tenantId) {
+        return tenantId;
+    }
+}
+```
+
+`TenantDomainRepository` and its database schema belong to the application; the starter does not connect to a database by default. Changes to domain bindings take effect on the next request without restarting. The resolver is called once per request; configure database caching and invalidation in your application if needed. A fixed host mapping wins over a dynamic match, while an unannotated mapping is the fallback. Using `dynamic = true` without a `DynamicHostResolver` bean fails application startup. Verify ownership before accepting a tenant's custom domain.
+
+Dynamic host resolution happens during MVC routing, after Spring Security filters. If authorization depends on the tenant, make tenant resolution available to your Security configuration before MVC routing as well.
 
 ## Spring Security and reverse proxies
 
 The library does not register or change a `SecurityFilterChain`. Existing path based security rules continue to run. If authorization differs by host, configure that rule explicitly in the application's Security configuration. Behind a reverse proxy, trust only `Forwarded` or `X-Forwarded-*` headers set and sanitized by that proxy.
 
 ## Development and releases
+
+Both builds use Spotless to check the same Java formatting, including Boot 4 compatibility tests. Run `mvn spotless:check` or `bash gradlew spotlessCheck` to check formatting. Run `mvn spotless:apply` or `bash gradlew spotlessApply` to fix it. Maven `verify` and Gradle `build` also enforce the check in CI.
 
 Run `mvn verify` or `bash gradlew build` (Windows: `gradlew.bat build`). The `compatibility/boot4` project tests the library in an actual Boot 4 application. For pull requests targeting `main`, [CI](.github/workflows/ci.yml) tests Boot 3 and 4 with Maven and Gradle. The [main branch ruleset](scripts/enable-main-ruleset.sh) can require those checks before merging.
 
