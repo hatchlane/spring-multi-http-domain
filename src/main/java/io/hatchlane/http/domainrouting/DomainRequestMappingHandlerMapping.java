@@ -10,12 +10,14 @@ final class DomainRequestMappingHandlerMapping extends RequestMappingHandlerMapp
     private final Environment environment;
     private final ObjectProvider<DynamicHostResolver> resolver;
 
-    DomainRequestMappingHandlerMapping(Environment environment, ObjectProvider<DynamicHostResolver> resolver) {
+    DomainRequestMappingHandlerMapping(
+            Environment environment, ObjectProvider<DynamicHostResolver> resolver) {
         this.environment = environment;
         this.resolver = resolver;
     }
 
-    @Override protected RequestCondition<?> getCustomMethodCondition(Method method) {
+    @Override
+    protected RequestCondition<?> getCustomMethodCondition(Method method) {
         return condition(HostAnnotations.rule(method, method.getDeclaringClass()));
     }
 
@@ -24,7 +26,8 @@ final class DomainRequestMappingHandlerMapping extends RequestMappingHandlerMapp
         if (rule.dynamic()) {
             DynamicHostResolver configured = resolver.getIfAvailable();
             if (configured == null) {
-                throw new IllegalStateException("@HttpHostMapping(dynamic=true) requires a DynamicHostResolver bean");
+                throw new IllegalStateException(
+                        "@HttpHostMapping(dynamic=true) requires a DynamicHostResolver bean");
             }
             return new DomainRequestCondition(configured);
         }

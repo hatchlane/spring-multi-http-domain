@@ -133,6 +133,8 @@ The library does not register or change a `SecurityFilterChain`. Existing path b
 
 ## Development and releases
 
+Both builds use Spotless to check the same Java formatting, including Boot 4 compatibility tests. Run `mvn spotless:check` or `bash gradlew spotlessCheck` to check formatting. Run `mvn spotless:apply` or `bash gradlew spotlessApply` to fix it. Maven `verify` and Gradle `build` also enforce the check in CI.
+
 Run `mvn verify` or `bash gradlew build` (Windows: `gradlew.bat build`). The `compatibility/boot4` project tests the library in an actual Boot 4 application. For pull requests targeting `main`, [CI](.github/workflows/ci.yml) tests Boot 3 and 4 with Maven and Gradle. The [main branch ruleset](scripts/enable-main-ruleset.sh) can require those checks before merging.
 
 When a maintainer pushes a `vX.Y.Z` tag, the [release workflow](.github/workflows/release.yml) reruns tests, verifies JitPack's POM and JAR, and creates a GitHub Release. Keep published tags immutable and use a new version for fixes.

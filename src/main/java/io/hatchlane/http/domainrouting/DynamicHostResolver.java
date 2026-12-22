@@ -7,8 +7,8 @@ import java.util.Optional;
 @FunctionalInterface
 public interface DynamicHostResolver {
     /**
-     * Resolves a normalized, lowercase ASCII host. An empty result means no match.
-     * Map entries are available through {@link HostVariable}.
+     * Resolves a normalized, lowercase ASCII host. An empty result means no match. Map entries are
+     * available through {@link HostVariable}.
      */
     Optional<Map<String, String>> resolve(String host);
 }

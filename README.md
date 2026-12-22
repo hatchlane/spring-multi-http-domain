@@ -133,6 +133,8 @@ class TenantDomainController {
 
 ## 開發與發布
 
+Maven 與 Gradle 都使用 Spotless 檢查相同的 Java 格式，包含 Boot 4 相容測試。執行 `mvn spotless:check` 或 `bash gradlew spotlessCheck` 可單獨檢查；執行 `mvn spotless:apply` 或 `bash gradlew spotlessApply` 可自動修正。CI 的 Maven `verify` 和 Gradle `build` 也會執行格式檢查。
+
 執行 `mvn verify` 或 `bash gradlew build`（Windows：`gradlew.bat build`）。`compatibility/boot4` 會以實際的 Boot 4 應用程式驗證套件。PR 指向 `main` 時，[CI](.github/workflows/ci.yml) 會以 Maven 和 Gradle 測試 Boot 3 與 4；[主分支規則](scripts/enable-main-ruleset.sh)可要求檢查通過後才能合併。
 
 維護者推送 `vX.Y.Z` tag 後，[發布流程](.github/workflows/release.yml)會重新測試、確認 JitPack 的 POM 和 JAR，然後建立 GitHub Release。已發布的 tag 不應移動；修正請建立新版本。

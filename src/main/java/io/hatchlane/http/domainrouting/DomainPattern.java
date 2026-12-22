@@ -28,7 +28,8 @@ final class DomainPattern {
             if (label.startsWith("{") && label.endsWith("}")) {
                 String name = label.substring(1, label.length() - 1);
                 if (!VARIABLE.matcher(name).matches() || !names.add(name)) {
-                    throw new IllegalArgumentException("Invalid or duplicate domain variable: " + label);
+                    throw new IllegalArgumentException(
+                            "Invalid or duplicate domain variable: " + label);
                 }
             } else {
                 if (!LABEL.matcher(toAscii(label)).matches()) {
@@ -68,11 +69,17 @@ final class DomainPattern {
     }
 
     static String normalizeHost(String host) {
-        if (host == null || host.isBlank() || host.contains(":") || host.contains("/") || host.contains("\\")) return "";
+        if (host == null
+                || host.isBlank()
+                || host.contains(":")
+                || host.contains("/")
+                || host.contains("\\")) return "";
         String normalized = host.endsWith(".") ? host.substring(0, host.length() - 1) : host;
         try {
             return Arrays.stream(normalized.split("\\.", -1))
-                    .map(DomainPattern::toAscii).reduce((a, b) -> a + "." + b).orElse("");
+                    .map(DomainPattern::toAscii)
+                    .reduce((a, b) -> a + "." + b)
+                    .orElse("");
         } catch (IllegalArgumentException ex) {
             return "";
         }
@@ -82,9 +89,13 @@ final class DomainPattern {
         return IDN.toASCII(label, IDN.USE_STD3_ASCII_RULES).toLowerCase(java.util.Locale.ROOT);
     }
 
-    @Override public boolean equals(Object other) {
+    @Override
+    public boolean equals(Object other) {
         return other instanceof DomainPattern pattern && value.equals(pattern.value);
     }
 
-    @Override public int hashCode() { return value.hashCode(); }
+    @Override
+    public int hashCode() {
+        return value.hashCode();
+    }
 }
