@@ -1,7 +1,7 @@
 package io.hatchlane.boot4;
 
-import io.hatchlane.http.domainrouting.DomainMapping;
-import io.hatchlane.http.domainrouting.DomainVariable;
+import io.hatchlane.http.domainrouting.HttpHostMapping;
+import io.hatchlane.http.domainrouting.HostVariable;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
@@ -56,9 +56,9 @@ class Boot4CompatibilityTest {
     }
 
     @RestController
-    @DomainMapping("${app.domains.tenant}")
+    @HttpHostMapping("${app.domains.tenant}")
     static class TenantController {
-        @GetMapping("/resource") String resource(@DomainVariable("tenant") String tenant) { return "tenant:" + tenant; }
+        @GetMapping("/resource") String resource(@HostVariable("tenant") String tenant) { return "tenant:" + tenant; }
         @GetMapping("/private") String privateResource() { return "private"; }
     }
 

@@ -56,19 +56,19 @@ JitPack derives `com.github.hatchlane` from the GitHub organization. Local build
 
 ## Usage
 
-Put a domain pattern on a controller and bind `{tenant}` with `@DomainVariable`:
+Put a domain pattern on a controller and bind `{tenant}` with `@HostVariable`:
 
 ```java
-import io.hatchlane.http.domainrouting.DomainMapping;
-import io.hatchlane.http.domainrouting.DomainVariable;
+import io.hatchlane.http.domainrouting.HttpHostMapping;
+import io.hatchlane.http.domainrouting.HostVariable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@DomainMapping("${app.domains.tenant}")
+@HttpHostMapping("${app.domains.tenant}")
 public class TenantController {
     @GetMapping("/users")
-    public String users(@DomainVariable("tenant") String tenant) {
+    public String users(@HostVariable("tenant") String tenant) {
         return tenant;
     }
 }
@@ -84,9 +84,11 @@ app:
 
 Set `TENANT_DOMAIN_PATTERN` to `{tenant}.example.com` in the deployment environment. A request to `shop.example.com/users` reaches the method above with `tenant` set to `shop`. A missing property or invalid pattern fails application startup. Restart the application after changing the configuration.
 
-An exact host works too, for example `@DomainMapping("admin.example.com")`. For the same path, an exact host wins over a parameterized host; a mapping without `@DomainMapping` serves as a fallback for other hosts. The annotation can be placed on a controller class or method, and the method value takes precedence.
+An exact host works too, for example `@HttpHostMapping("admin.example.com")`. For the same path, an exact host wins over a parameterized host; a mapping without `@HttpHostMapping` serves as a fallback for other hosts. The annotation can be placed on a controller class or method, and the method value takes precedence.
 
 Patterns contain only a host, without a scheme, port, or path. Each `{name}` captures one DNS label. This library does not manage DNS, TLS certificates, or tenant lookup.
+
+Existing applications using `@DomainMapping` and `@DomainVariable` from `v0.1.0` continue to work. New code should use `@HttpHostMapping` and `@HostVariable`. `@HttpHostMapping` can be placed on a class or method; it serves a different purpose from `@RestController`.
 
 ## Spring Security and reverse proxies
 
