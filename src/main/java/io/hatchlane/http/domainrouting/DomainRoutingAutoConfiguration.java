@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication.Type;
 import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.beans.factory.support.BeanDefinitionRegistryPostProcessor;
@@ -23,7 +24,8 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @ConditionalOnClass(RequestMappingHandlerMapping.class)
 public class DomainRoutingAutoConfiguration {
     @Bean
-    static BeanDefinitionRegistryPostProcessor domainRoutingRegistrations(Environment environment) {
+    static BeanDefinitionRegistryPostProcessor domainRoutingRegistrations(Environment environment,
+            ObjectProvider<DynamicHostResolver> resolver) {
         return new BeanDefinitionRegistryPostProcessor() {
             @Override public void postProcessBeanDefinitionRegistry(BeanDefinitionRegistry registry)
                     throws BeansException {
@@ -46,7 +48,7 @@ public class DomainRoutingAutoConfiguration {
                         registrationsType.getClassLoader(), new Class<?>[] {registrationsType},
                         (proxy, method, args) -> {
                             if (method.getName().equals("getRequestMappingHandlerMapping")) {
-                                return new DomainRequestMappingHandlerMapping(environment);
+                                return new DomainRequestMappingHandlerMapping(environment, resolver);
                             }
                             if (method.getName().equals("toString")) return "HatchlaneDomainWebMvcRegistrations";
                             if (method.getName().equals("hashCode")) return System.identityHashCode(proxy);
@@ -62,7 +64,8 @@ public class DomainRoutingAutoConfiguration {
     }
 
     @Bean
-    DomainRoutingWebMvcConfigurer domainRoutingWebMvcConfigurer(Environment environment) {
-        return new DomainRoutingWebMvcConfigurer(environment);
+    DomainRoutingWebMvcConfigurer domainRoutingWebMvcConfigurer(Environment environment,
+            ObjectProvider<DynamicHostResolver> resolver) {
+        return new DomainRoutingWebMvcConfigurer(environment, resolver);
     }
 }

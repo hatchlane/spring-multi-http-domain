@@ -1,6 +1,7 @@
 package io.hatchlane.http.domainrouting;
 
 import java.util.Map;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.env.Environment;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
@@ -17,17 +18,26 @@ import jakarta.servlet.http.HttpServletResponse;
 final class DomainRoutingWebMvcConfigurer implements WebMvcConfigurer {
     static final String VARIABLES = DomainRoutingWebMvcConfigurer.class.getName() + ".variables";
     private final Environment environment;
+    private final ObjectProvider<DynamicHostResolver> resolver;
 
-    DomainRoutingWebMvcConfigurer(Environment environment) { this.environment = environment; }
+    DomainRoutingWebMvcConfigurer(Environment environment, ObjectProvider<DynamicHostResolver> resolver) {
+        this.environment = environment;
+        this.resolver = resolver;
+    }
 
     @Override public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new HandlerInterceptor() {
             @Override public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
                 if (handler instanceof HandlerMethod method) {
-                    String pattern = HostAnnotations.pattern(method.getMethod(), method.getBeanType());
-                    if (pattern != null) {
-                        String value = environment.resolveRequiredPlaceholders(pattern);
-                        Map<String, String> variables = new DomainPattern(value).match(request.getServerName());
+                    HostAnnotations.Rule rule = HostAnnotations.rule(method.getMethod(), method.getBeanType());
+                    if (rule != null) {
+                        Map<String, String> variables;
+                        if (rule.dynamic()) {
+                            variables = DynamicHostSupport.resolve(request, resolver.getObject()).orElseThrow();
+                        } else {
+                            String value = environment.resolveRequiredPlaceholders(rule.pattern());
+                            variables = new DomainPattern(value).match(request.getServerName());
+                        }
                         request.setAttribute(VARIABLES, variables);
                     }
                 }

@@ -1,7 +1,11 @@
 package io.hatchlane.boot4;
 
+import io.hatchlane.http.domainrouting.DynamicHostResolver;
 import io.hatchlane.http.domainrouting.HttpHostMapping;
 import io.hatchlane.http.domainrouting.HostVariable;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
@@ -26,6 +30,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 @AutoConfigureMockMvc
 class Boot4CompatibilityTest {
     @Autowired MockMvc mvc;
+    @Autowired Lookup lookup;
 
     @Test void routesByHostAndBindsDomainVariable() throws Exception {
         mvc.perform(get("/resource").with(request -> { request.setServerName("shop.example.com"); return request; }))
@@ -45,13 +50,40 @@ class Boot4CompatibilityTest {
                 .andExpect(status().isOk()).andExpect(content().string("private"));
     }
 
+    @Test void dynamicDomainsChangeWithoutRestart() throws Exception {
+        lookup.hosts.put("bb.com", Map.of("tenantId", "b"));
+        mvc.perform(get("/dynamic").with(request -> { request.setServerName("bb.com"); return request; }))
+                .andExpect(status().isOk()).andExpect(content().string("tenant:b"));
+        lookup.hosts.remove("bb.com");
+        mvc.perform(get("/dynamic").with(request -> { request.setServerName("bb.com"); return request; }))
+                .andExpect(status().isOk()).andExpect(content().string("default"));
+    }
+
+    static class Lookup implements DynamicHostResolver {
+        final Map<String, Map<String, String>> hosts = new ConcurrentHashMap<>();
+
+        @Override public Optional<Map<String, String>> resolve(String host) {
+            return Optional.ofNullable(hosts.get(host));
+        }
+    }
+
     @SpringBootConfiguration
     @EnableAutoConfiguration
-    @Import({TenantController.class, DefaultController.class})
+    @Import({TenantController.class, DynamicController.class, DefaultController.class})
     static class App {
+        @Bean Lookup dynamicHostResolver() { return new Lookup(); }
+
         @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
             return http.authorizeHttpRequests(auth -> auth.requestMatchers("/private").authenticated()
                     .anyRequest().permitAll()).httpBasic(org.springframework.security.config.Customizer.withDefaults()).build();
+        }
+    }
+
+    @RestController
+    @HttpHostMapping(dynamic = true)
+    static class DynamicController {
+        @GetMapping("/dynamic") String dynamic(@HostVariable("tenantId") String tenantId) {
+            return "tenant:" + tenantId;
         }
     }
 
@@ -65,5 +97,6 @@ class Boot4CompatibilityTest {
     @RestController
     static class DefaultController {
         @GetMapping("/resource") String resource() { return "default"; }
+        @GetMapping("/dynamic") String dynamic() { return "default"; }
     }
 }
