@@ -1,5 +1,7 @@
 # Spring Multi HTTP Domain
 
+Licensed under the [MIT License](LICENSE).
+
 English · [繁體中文](README.md)
 
 Route Spring Boot MVC controllers by the request host and capture subdomain parameters. The library keeps standard Spring MVC mappings such as `@GetMapping` and does not change Spring Security authentication or authorization.

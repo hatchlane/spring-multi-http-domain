@@ -1,5 +1,7 @@
 # Spring Multi HTTP Domain
 
+本專案採用 [MIT License](LICENSE)。
+
 [English](README.en.md) · 繁體中文
 
 讓 Spring Boot MVC Controller 依請求的網域（Host）選擇路由，並擷取子網域參數。套件沿用 Spring MVC 的 `@GetMapping` 等註解，不修改 Spring Security 的驗證與授權設定。

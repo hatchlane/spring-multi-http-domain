@@ -51,6 +51,13 @@ publishing {
                 name = 'Spring Multi HTTP Domain'
                 description = 'Host-aware routing for Spring MVC applications'
                 url = 'https://github.com/hatchlane/spring-multi-http-domain'
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://opensource.org/license/mit/'
+                        distribution = 'repo'
+                    }
+                }
             }
         }
     }
